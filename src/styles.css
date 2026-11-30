@@ -1,0 +1,189 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * JeevSarthi design system — green health and governance portal styling.
+ * A refreshed forest palette keeps the interface modern, credible and focused on
+ * livestock health monitoring rather than the original blue template look.
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 6px);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-navy: var(--navy);
+  --color-navy-foreground: var(--navy-foreground);
+  --color-govblue: var(--govblue);
+  --color-saffron: var(--saffron);
+  --color-india-green: var(--india-green);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-info-soft: var(--info-soft);
+  --color-surface: var(--surface);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --shadow-card: 0 1px 2px oklch(0.4 0.06 150 / 0.08);
+  --shadow-panel: 0 2px 10px oklch(0.4 0.06 150 / 0.1);
+}
+
+:root {
+  --radius: 0.5rem;
+  --font-body: "Source Sans 3", "Noto Sans", system-ui, sans-serif;
+  --font-heading: "Source Sans 3", "Noto Sans", system-ui, sans-serif;
+
+  --background: oklch(0.975 0.014 150);
+  --surface: oklch(0.975 0.012 150);
+  --foreground: oklch(0.26 0.025 160);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.26 0.025 160);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.26 0.025 160);
+
+  --navy: oklch(0.35 0.08 150);
+  --navy-foreground: oklch(1 0 0);
+  --govblue: oklch(0.46 0.09 150);
+
+  --primary: oklch(0.52 0.12 150);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.962 0.01 150);
+  --secondary-foreground: oklch(0.33 0.08 150);
+  --muted: oklch(0.96 0.008 145);
+  --muted-foreground: oklch(0.48 0.02 150);
+  --accent: oklch(0.94 0.02 150);
+  --accent-foreground: oklch(0.33 0.08 150);
+
+  --saffron: oklch(0.75 0.12 137);
+  --india-green: oklch(0.58 0.15 145);
+
+  --destructive: oklch(0.48 0.15 24);
+  --destructive-foreground: oklch(1 0 0);
+  --danger: oklch(0.48 0.15 24);
+  --danger-soft: oklch(0.96 0.026 24);
+  --warning: oklch(0.62 0.12 82);
+  --warning-soft: oklch(0.96 0.04 86);
+  --success: oklch(0.55 0.12 145);
+  --success-soft: oklch(0.96 0.04 150);
+  --info-soft: oklch(0.96 0.02 150);
+
+  --border: oklch(0.89 0.015 150);
+  --input: oklch(0.89 0.015 150);
+  --ring: oklch(0.5 0.11 150);
+
+  --chart-1: oklch(0.52 0.12 150);
+  --chart-2: oklch(0.65 0.13 140);
+  --chart-3: oklch(0.42 0.08 160);
+  --chart-4: oklch(0.75 0.12 137);
+  --chart-5: oklch(0.58 0.15 145);
+
+  --sidebar: oklch(0.22 0.08 150);
+  --sidebar-foreground: oklch(0.97 0.005 150);
+  --sidebar-primary: oklch(0.48 0.1 150);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.29 0.07 150);
+  --sidebar-accent-foreground: oklch(1 0 0);
+  --sidebar-border: oklch(0.32 0.08 150);
+  --sidebar-ring: oklch(0.75 0.12 137);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-body);
+    font-size: 15px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--navy);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--govblue);
+    outline-offset: 2px;
+  }
+}
+
+/* Thin saffron-white-green accent rule used under headers and logos */
+@utility tricolour-rule {
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(
+    to right,
+    var(--saffron) 0 33.33%,
+    oklch(1 0 0) 33.33% 66.66%,
+    var(--india-green) 66.66% 100%
+  );
+}
+
+@utility gov-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-card);
+}
+
+@utility page-title {
+  font-size: 1.75rem;
+  line-height: 2.1rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+@utility section-title {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--navy);
+}
