@@ -1,29 +1,212 @@
-# Welcome to your Lovable project
+# 🐄 JeevSarthi
+### Government Digital Livestock Health Initiative
 
-This project was built with [Lovable](https://lovable.dev).
+**JeevSarthi** is a modern digital livestock health and disease monitoring portal designed to support veterinary departments and government agencies in disease surveillance, outbreak intelligence, compliance monitoring, and administrative management.
 
-## Build with Lovable
+The platform enables centralized tracking of livestock health data, early detection of disease outbreaks, and efficient coordination of veterinary response activities to improve animal healthcare outcomes.
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+---
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+## 📋 Project Overview
 
-## Development
+Livestock diseases can significantly impact agricultural productivity, food security, and rural livelihoods. JeevSarthi provides a centralized platform for monitoring, analyzing, and responding to livestock health concerns across multiple regions.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+The system is designed to help veterinary authorities:
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+- Monitor disease trends and livestock health status
+- Detect outbreak clusters and high-risk zones
+- Manage field response operations
+- Ensure compliance with veterinary regulations
+- Monitor drug withdrawal periods
+- Support data-driven decision making
+
+---
+
+## ✨ Key Features
+
+### 🔍 Disease Surveillance
+
+- State-wide livestock disease monitoring
+- Disease trend tracking and analysis
+- Centralized reporting system
+- Early disease identification support
+- Risk-based surveillance approach
+
+### 📊 Outbreak Intelligence
+
+- Outbreak cluster detection
+- Disease spread monitoring
+- Risk mapping and assessment
+- Rapid response support
+- Data-driven outbreak investigation
+
+### ✅ Compliance Monitoring
+
+- Veterinary compliance tracking
+- Drug withdrawal monitoring
+- Health record management
+- Regulatory oversight support
+- Policy implementation monitoring
+
+### 🔐 Secure Administration
+
+- Official ID based authentication
+- Password-protected access
+- Authorized personnel restrictions
+- Secure session management
+- Device remembrance functionality
+
+---
+
+## 🖥️ User Interface
+
+### Landing Page
+
+The landing page introduces the Government Digital Livestock Health Initiative and provides quick access to the platform's core functionalities.
+
+Features include:
+
+- Clean government-oriented design
+- Livestock health monitoring overview
+- Disease surveillance highlights
+- Risk management information
+- Veterinary compliance awareness
+
+### Administrator Login
+
+The administrator portal provides restricted access for authorized department officials.
+
+Authentication Components:
+
+- Official Department ID
+- Password Verification
+- Remember This Device Option
+- Secure Access Controls
+
+---
+
+## 🎯 Objectives
+
+- Improve livestock disease surveillance capabilities.
+- Support early detection of infectious disease outbreaks.
+- Enable faster veterinary response and intervention.
+- Strengthen compliance monitoring mechanisms.
+- Provide centralized animal health intelligence.
+- Improve administrative efficiency for veterinary departments.
+
+---
+
+## 🏗️ Technology Stack
+
+### Frontend
+
+- React
+- TypeScript
+- Tailwind CSS
+- Vite
+
+### Development Tools
+
+- Git
+- GitHub
+- npm
+- VS Code
+
+---
+
+## 📁 Project Structure
+
+```text
+src/
+│
+├── assets/
+│
+├── components/
+│   ├── authentication/
+│   ├── dashboard/
+│   ├── forms/
+│   ├── monitoring/
+│   └── ui/
+│
+├── pages/
+│   ├── Login/
+│   ├── Dashboard/
+│   ├── Surveillance/
+│   ├── Compliance/
+│   └── Reports/
+│
+├── hooks/
+│
+├── services/
+│
+├── utils/
+│
+└── App.tsx
+```
+
+---
+
+## 🚀 Installation & Setup
+
+### Clone Repository
+
+```bash
+git clone https://github.com/your-username/JeevSarthi.git
+```
+
+### Move to Project Directory
+
+```bash
+cd JeevSarthi
+```
+
+### Install Dependencies
+
+```bash
+npm install
+```
+
+### Start Development Server
+
+```bash
 npm run dev
 ```
 
-## Built with
+### Build for Production
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+```bash
+npm run build
+```
+
+
+
+## 👥 Target Users
+
+- Veterinary Departments
+- Animal Husbandry Departments
+- Livestock Health Authorities
+- Disease Surveillance Teams
+- Veterinary Officers
+- Government Administrators
+
+---
+
+## 🔮 Future Enhancements
+
+- Real-timee application support
+- AI-powered disease prediction
+- Livestock vaccination tracking
+- Multi-role access control
+- Advanced analytics dashboard
+- Report generation and export
+
+---
+
+## 🌟 Benefits
+
+- Faster outbreak identification
+- Improved livestock health monitoring
+- Better decision-making support
+- Enhanced compliance tracking
+- Centralized data management
+- Improved veterinary coordination
