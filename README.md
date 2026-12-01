@@ -117,31 +117,64 @@ Authentication Components:
 ## 📁 Project Structure
 
 ```text
-src/
+JeevSarthi/
 │
-├── assets/
+├── .lovable/
+├── .tanstack/
+├── node_modules/
+├── public/
 │
-├── components/
-│   ├── authentication/
-│   ├── dashboard/
-│   ├── forms/
-│   ├── monitoring/
-│   └── ui/
+├── src/
+│   │
+│   ├── components/
+│   │   ├── gov/
+│   │   └── ui/
+│   │
+│   ├── data/
+│   │   └── mock.ts
+│   │
+│   ├── hooks/
+│   │   └── use-mobile.tsx
+│   │
+│   ├── lib/
+│   │   ├── error-capture.ts
+│   │   ├── error-page.ts
+│   │   ├── lovable-error-reporting.ts
+│   │   └── utils.ts
+│   │
+│   ├── routes/
+│   │   ├── admin/
+│   │   ├── __root.tsx
+│   │   └── index.tsx
+│   │
+│   ├── main.tsx
+│   ├── router.tsx
+│   ├── routeTree.gen.ts
+│   ├── server.ts
+│   ├── start.ts
+│   └── styles.css
 │
-├── pages/
-│   ├── Login/
-│   ├── Dashboard/
-│   ├── Surveillance/
-│   ├── Compliance/
-│   └── Reports/
-│
-├── hooks/
-│
-├── services/
-│
-├── utils/
-│
-└── App.tsx
+├── README.md
+├── .gitattributes
+├── .gitignore
+└── .prettierignore
+```
+
+### Directory Overview
+
+| Directory/File | Purpose |
+|---------------|---------|
+| `components/gov` | Government and livestock monitoring related UI modules |
+| `components/ui` | Reusable UI components |
+| `data/` | Mock and sample data used throughout the application |
+| `hooks/` | Custom React hooks |
+| `lib/` | Utility functions, error handling, and reporting services |
+| `routes/` | Application routing and page components |
+| `admin/` | Administrative portal pages and protected routes |
+| `main.tsx` | Application entry point |
+| `router.tsx` | Route configuration |
+| `styles.css` | Global styling and Tailwind integration |
+| `server.ts` | Server-side functionality and configuration |
 ```
 
 ---
