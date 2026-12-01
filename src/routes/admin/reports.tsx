@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { FileBarChart, FileText } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { FileBarChart, FileText, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { AdminLayout, PageHeader, PrototypeNote } from "@/components/gov/AdminLayout";
 import { StatusChip, statusTone } from "@/components/gov/StatusChip";
@@ -21,14 +22,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  ANIMALS,
-  DISEASES,
-  DISTRICTS,
-  RECENT_REPORTS,
-  REPORT_TYPES,
-  type ReportRow,
-} from "@/data/mock";
+import { ANIMALS, REPORT_TYPES } from "@/data/mock";
+import { useAuth } from "@/hooks/use-auth";
+import { createReportApi, fetchOverviewApi, fetchReportsApi } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -54,13 +50,14 @@ export const Route = createFileRoute("/admin/reports")({
 });
 
 function Reports() {
+  const queryClient = useQueryClient();
+  const { isAuthenticated } = useAuth();
   const [type, setType] = useState(REPORT_TYPES[0] as string);
   const [from, setFrom] = useState("2026-09-01");
   const [to, setTo] = useState("2026-09-30");
   const [district, setDistrict] = useState("all");
   const [disease, setDisease] = useState("all");
   const [animal, setAnimal] = useState("all");
-  const [reports, setReports] = useState<ReportRow[]>(RECENT_REPORTS);
   const [preview, setPreview] = useState<null | {
     type: string;
     from: string;
@@ -69,6 +66,35 @@ function Reports() {
     disease: string;
     animal: string;
   }>(null);
+
+  const { data: reportsData, isLoading } = useQuery({
+    queryKey: ["dashboard", "reports"],
+    enabled: typeof window !== "undefined" && isAuthenticated,
+    queryFn: fetchReportsApi,
+  });
+
+  const { data: overviewData } = useQuery({
+    queryKey: ["dashboard", "overview"],
+    enabled: typeof window !== "undefined" && isAuthenticated,
+    queryFn: () => fetchOverviewApi(false),
+  });
+
+  const generateMutation = useMutation({
+    mutationFn: createReportApi,
+    onSuccess: (_res, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["dashboard", "reports"] });
+      setPreview(vars);
+      toast.success("Report generated and saved.");
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Permission denied.");
+    },
+  });
+
+  const districts = overviewData?.districts ?? [];
+  const diseases = overviewData?.diseases ?? [];
+  const reports = reportsData?.reports ?? [];
+  const metrics = reportsData?.summaryMetrics;
 
   return (
     <AdminLayout>
@@ -118,8 +144,8 @@ function Reports() {
             value={district}
             onChange={setDistrict}
             options={[
-              { value: "all", label: "All Districts" },
-              ...DISTRICTS.map((d) => ({ value: d.name, label: d.name })),
+              { value: "all", label: "All Permitted Districts" },
+              ...districts.map((d) => ({ value: d.name, label: d.name })),
             ]}
           />
           <Picker
@@ -129,7 +155,7 @@ function Reports() {
             onChange={setDisease}
             options={[
               { value: "all", label: "All Diseases" },
-              ...DISEASES.map((d) => ({ value: d.code, label: d.name })),
+              ...diseases.map((d) => ({ value: d.code, label: `${d.code} — ${d.name}` })),
             ]}
           />
           <Picker
@@ -146,20 +172,23 @@ function Reports() {
 
         <Button
           className="bg-navy hover:bg-govblue mt-4"
-          onClick={() => {
-            setPreview({ type, from, to, district, disease, animal });
-            setReports((prev) => [
-              { name: `${type} Report`, generated: "30 Sep 2026", type, status: "Ready" },
-              ...prev,
-            ]);
-            toast.success("Prototype report generated.");
-          }}
+          disabled={generateMutation.isPending}
+          onClick={() =>
+            generateMutation.mutate({
+              type,
+              from,
+              to,
+              district,
+              disease,
+              animal,
+            })
+          }
         >
-          GENERATE REPORT
+          {generateMutation.isPending ? "GENERATING..." : "GENERATE REPORT"}
         </Button>
       </section>
 
-      {preview && (
+      {preview && metrics && (
         <section className="gov-card mt-4 p-6">
           <div className="border-border flex flex-wrap items-start justify-between gap-3 border-b pb-4">
             <div className="flex items-start gap-3">
@@ -179,10 +208,10 @@ function Reports() {
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {[
-              { k: "Reports Analysed", v: "1,284" },
-              { k: "Confirmed Cases", v: "328" },
-              { k: "High-Risk Districts", v: "5" },
-              { k: "Vaccination Coverage", v: "78%" },
+              { k: "Records Analysed", v: String(metrics.reportsAnalysed) },
+              { k: "Active Cases", v: String(metrics.confirmedCases) },
+              { k: "High-Risk Districts", v: String(metrics.highRiskDistricts) },
+              { k: "Vaccination Coverage", v: metrics.vaccinationCoverage },
             ].map((s) => (
               <div key={s.k} className="border-border bg-surface rounded-sm border p-3">
                 <p className="text-muted-foreground text-xs tracking-wider uppercase">{s.k}</p>
@@ -193,15 +222,13 @@ function Reports() {
 
           <h3 className="section-title mt-6">Summary</h3>
           <p className="mt-2 text-sm">
-            During the selected period, lumpy skin disease activity remained concentrated in the
-            Vidarbha districts of Amravati, Akola and Yavatmal. Vaccination coverage in these
-            districts stayed below the state average, and withdrawal-period compliance requires
-            follow-up in eight treatment records. Field verification is recommended before any
-            response action.
+            During the selected period across Madhya Pradesh, Lumpy Skin Disease and Foot and Mouth
+            Disease surveillance remained focused in the Malwa and Bhopal dairy belts (Indore,
+            Ujjain, Dewas, Bhopal). District vaccination coverage and drug withdrawal compliance are
+            derived directly from the seeded DEMO DATA records.
           </p>
           <p className="text-muted-foreground mt-4 text-xs">
-            Prototype interface • Demonstration data. This preview is not an official government
-            report.
+            DEMO DATA • Prototype interface. This preview is not an official government report.
           </p>
         </section>
       )}
@@ -210,49 +237,56 @@ function Reports() {
         <div className="border-border border-b px-4 py-3">
           <h2 className="section-title">Recent Reports</h2>
         </div>
-        <div className="overflow-x-auto">
-          <Table className="text-sm">
-            <TableHeader>
-              <TableRow className="bg-surface">
-                <TableHead>Report Name</TableHead>
-                <TableHead>Generated On</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Action</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {reports.map((r, i) => (
-                <TableRow key={`${r.name}-${i}`} className={cn(i % 2 === 1 && "bg-surface/60")}>
-                  <TableCell className="font-semibold">{r.name}</TableCell>
-                  <TableCell className="whitespace-nowrap">{r.generated}</TableCell>
-                  <TableCell>{r.type}</TableCell>
-                  <TableCell>
-                    <StatusChip label={r.status} tone={statusTone(r.status)} />
-                  </TableCell>
-                  <TableCell>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() =>
-                        setPreview({
-                          type: r.type,
-                          from,
-                          to,
-                          district,
-                          disease,
-                          animal,
-                        })
-                      }
-                    >
-                      View
-                    </Button>
-                  </TableCell>
+        {isLoading ? (
+          <div className="flex items-center justify-center gap-3 p-10">
+            <Loader2 className="text-govblue size-5 animate-spin" />
+            <span className="text-muted-foreground text-sm">Loading reports...</span>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <Table className="text-sm">
+              <TableHeader>
+                <TableRow className="bg-surface">
+                  <TableHead>Report Name</TableHead>
+                  <TableHead>Generated On</TableHead>
+                  <TableHead>Type</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Action</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+              </TableHeader>
+              <TableBody>
+                {reports.map((r, i) => (
+                  <TableRow key={r.id} className={cn(i % 2 === 1 && "bg-surface/60")}>
+                    <TableCell className="font-semibold">{r.name}</TableCell>
+                    <TableCell className="whitespace-nowrap">{r.generated}</TableCell>
+                    <TableCell>{r.type}</TableCell>
+                    <TableCell>
+                      <StatusChip label={r.status} tone={statusTone(r.status)} />
+                    </TableCell>
+                    <TableCell>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() =>
+                          setPreview({
+                            type: r.type,
+                            from,
+                            to,
+                            district: r.district === "All Districts" ? "all" : r.district,
+                            disease,
+                            animal,
+                          })
+                        }
+                      >
+                        View
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
       </section>
     </AdminLayout>
   );

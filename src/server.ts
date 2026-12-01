@@ -47,6 +47,21 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const url = new URL(request.url);
+      if (url.pathname.startsWith("/api")) {
+        const target = process.env["API_PROXY_TARGET"] || "http://localhost:5000";
+        const upstreamUrl = `${target}${url.pathname}${url.search}`;
+        const headers = new Headers(request.headers);
+        headers.delete("host");
+        const init: RequestInit = {
+          method: request.method,
+          headers,
+        };
+        if (request.method !== "GET" && request.method !== "HEAD") {
+          init.body = await request.arrayBuffer();
+        }
+        return await fetch(upstreamUrl, init);
+      }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);

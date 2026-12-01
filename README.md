@@ -1,245 +1,135 @@
-# 🐄 JeevSarthi
-### Government Digital Livestock Health Initiative
+# JeevSarthi — Livestock Disease Monitoring Dashboard
 
-**JeevSarthi** is a modern digital livestock health and disease monitoring portal designed to support veterinary departments and government agencies in disease surveillance, outbreak intelligence, compliance monitoring, and administrative management.
+**Government Digital Livestock Health Initiative (Madhya Pradesh Prototype — DEMO DATA)**
 
-The platform enables centralized tracking of livestock health data, early detection of disease outbreaks, and efficient coordination of veterinary response activities to improve animal healthcare outcomes.
-
----
-
-## 📋 Project Overview
-
-Livestock diseases can significantly impact agricultural productivity, food security, and rural livelihoods. JeevSarthi provides a centralized platform for monitoring, analyzing, and responding to livestock health concerns across multiple regions.
-
-The system is designed to help veterinary authorities:
-
-- Monitor disease trends and livestock health status
-- Detect outbreak clusters and high-risk zones
-- Manage field response operations
-- Ensure compliance with veterinary regulations
-- Monitor drug withdrawal periods
-- Support data-driven decision making
+JeevSarthi is a full-stack Livestock Health & Disease Monitoring Portal built with **React + TypeScript + TanStack Router/Start** on the frontend and **Node.js + Express + TypeScript** on the backend, featuring secure **OTP-based authentication**, **HTTP-only cookie sessions**, **Role-Based Access Control (RBAC)**, and internally consistent **Madhya Pradesh veterinary surveillance DEMO DATA**.
 
 ---
 
-## ✨ Key Features
+## Features
 
-### 🔍 Disease Surveillance
-
-- State-wide livestock disease monitoring
-- Disease trend tracking and analysis
-- Centralized reporting system
-- Early disease identification support
-- Risk-based surveillance approach
-
-### 📊 Outbreak Intelligence
-
-- Outbreak cluster detection
-- Disease spread monitoring
-- Risk mapping and assessment
-- Rapid response support
-- Data-driven outbreak investigation
-
-### ✅ Compliance Monitoring
-
-- Veterinary compliance tracking
-- Drug withdrawal monitoring
-- Health record management
-- Regulatory oversight support
-- Policy implementation monitoring
-
-### 🔐 Secure Administration
-
-- Official ID based authentication
-- Password-protected access
-- Authorized personnel restrictions
-- Secure session management
-- Device remembrance functionality
+- **OTP Authentication Backend**:
+  - Cryptographically secure 6-digit OTP generation (`crypto.randomInt`)
+  - Salted HMAC-SHA256 OTP hashing & constant-time verification (`crypto.timingSafeEqual`)
+  - 5-minute OTP expiry, 60-second resend cooldown, max 5 attempts lockout, and single-use invalidation
+  - Development-only terminal OTP printing (never exposed in API responses or production logs)
+  - HTTP-only session cookies + IP & OTP rate limiting
+- **Role-Based Access Control (RBAC)** enforced on all backend APIs:
+  - `admin`: Full access across all 10 Madhya Pradesh districts and all write operations
+  - `district_vet`: Scoped to assigned district (`Bhopal`), surveillance, case investigation, district alerts & reports
+  - `lab_officer`: Laboratory sample inspection, result upload, and verification
+  - `read_only`: View-only access across dashboard data (`403 Forbidden` on all mutations)
+- **Madhya Pradesh DEMO DATA**:
+  - 10 Madhya Pradesh districts (`Indore`, `Bhopal`, `Ujjain`, `Dewas`, `Jabalpur`, `Gwalior`, `Sagar`, `Rewa`, `Satna`, `Ratlam`)
+  - 8 livestock diseases (`FMD`, `LSD`, `HS`, `PPR`, `BRU`, `BQ`, `ET`, `SPX`)
+  - 20 disease cases, 10 lab samples, 15 vaccination records, 8 outbreak clusters, 10 alerts, 10 drug treatment records, and 2021–2025 disease trends
+  - Dashboard KPIs computed dynamically from underlying records
 
 ---
 
-## 🖥️ User Interface
+## Demo User Accounts
 
-### Landing Page
+All seeded users can log in using the OTP printed in the backend terminal during development:
 
-The landing page introduces the Government Digital Livestock Health Initiative and provides quick access to the platform's core functionalities.
-
-Features include:
-
-- Clean government-oriented design
-- Livestock health monitoring overview
-- Disease surveillance highlights
-- Risk management information
-- Veterinary compliance awareness
-
-### Administrator Login
-
-The administrator portal provides restricted access for authorized department officials.
-
-Authentication Components:
-
-- Official Department ID
-- Password Verification
-- Remember This Device Option
-- Secure Access Controls
+| Department ID | Name | Role | District |
+|---|---|---|---|
+| `VET001` | Dr. Rahul Sharma | `admin` | Indore |
+| `VET002` | Dr. Priya Verma | `district_vet` | Bhopal |
+| `LAB001` | Dr. Amit Patel | `lab_officer` | Ujjain |
+| `VIEW001` | Rohan Singh | `read_only` | Dewas |
 
 ---
 
-## 🎯 Objectives
-
-- Improve livestock disease surveillance capabilities.
-- Support early detection of infectious disease outbreaks.
-- Enable faster veterinary response and intervention.
-- Strengthen compliance monitoring mechanisms.
-- Provide centralized animal health intelligence.
-- Improve administrative efficiency for veterinary departments.
-
----
-
-## 🏗️ Technology Stack
-
-### Frontend
-
-- React
-- TypeScript
-- Tailwind CSS
-- Vite
-
-### Development Tools
-
-- Git
-- GitHub
-- npm
-- VS Code
-
----
-
-## 📁 Project Structure
+## Project Structure
 
 ```text
-JeevSarthi/
-│
-├── .lovable/
-├── .tanstack/
-├── node_modules/
-├── public/
-│
+livestock_disease/
+├── server/
+│   ├── src/
+│   │   ├── config/          # Environment loader & RBAC permissions matrix
+│   │   ├── controllers/     # Auth & dashboard route handlers
+│   │   ├── data/            # Seeded Madhya Pradesh DEMO DATA & demo users
+│   │   ├── middleware/      # Auth, RBAC, rate limiter, validation, error handler
+│   │   ├── routes/          # Express routers (/api/auth, /api/dashboard)
+│   │   ├── services/        # OTP, session, auth, store, and KPI/dashboard logic
+│   │   ├── app.ts           # Express app factory
+│   │   └── index.ts         # Backend server entry point
+│   ├── tests/               # Vitest + Supertest tests (OTP, RBAC, dashboard KPIs)
+│   └── tsconfig.json
 ├── src/
-│   │
-│   ├── components/
-│   │   ├── gov/
-│   │   └── ui/
-│   │
-│   ├── data/
-│   │   └── mock.ts
-│   │
-│   ├── hooks/
-│   │   └── use-mobile.tsx
-│   │
-│   ├── lib/
-│   │   ├── error-capture.ts
-│   │   ├── error-page.ts
-│   │   ├── lovable-error-reporting.ts
-│   │   └── utils.ts
-│   │
-│   ├── routes/
-│   │   ├── admin/
-│   │   ├── __root.tsx
-│   │   └── index.tsx
-│   │
-│   ├── main.tsx
-│   ├── router.tsx
-│   ├── routeTree.gen.ts
-│   ├── server.ts
-│   ├── start.ts
-│   └── styles.css
-│
-├── README.md
-├── .gitattributes
-├── .gitignore
-└── .prettierignore
-```
-
-### Directory Overview
-
-| Directory/File | Purpose |
-|---------------|---------|
-| `components/gov` | Government and livestock monitoring related UI modules |
-| `components/ui` | Reusable UI components |
-| `data/` | Mock and sample data used throughout the application |
-| `hooks/` | Custom React hooks |
-| `lib/` | Utility functions, error handling, and reporting services |
-| `routes/` | Application routing and page components |
-| `admin/` | Administrative portal pages and protected routes |
-| `main.tsx` | Application entry point |
-| `router.tsx` | Route configuration |
-| `styles.css` | Global styling and Tailwind integration |
-| `server.ts` | Server-side functionality and configuration |
+│   ├── components/          # UI & governance layout components
+│   ├── hooks/               # useAuth hook
+│   ├── lib/api.ts           # Typed API client with credentials: "include"
+│   └── routes/admin/        # Login & 10 dashboard pages connected to backend APIs
+├── docs/API.md              # Complete REST API documentation
+├── .env.example             # Environment variable template
+└── package.json
 ```
 
 ---
 
-## 🚀 Installation & Setup
+## Local Setup & Running
 
-### Clone Repository
-
-```bash
-git clone https://github.com/your-username/JeevSarthi.git
-```
-
-### Move to Project Directory
-
-```bash
-cd JeevSarthi
-```
-
-### Install Dependencies
-
+### 1. Install Dependencies
 ```bash
 npm install
 ```
 
-### Start Development Server
+### 2. Configure Environment Variables
+Copy `.env.example` to `.env` (already pre-configured for local development):
+```bash
+cp .env.example .env
+```
 
+### 3. Run Both Frontend & Backend
 ```bash
 npm run dev
 ```
+This starts:
+- **Backend API**: `http://localhost:5000`
+- **Frontend App**: `http://localhost:8080` (with `/api` proxied to `http://localhost:5000`)
 
-### Build for Production
-
+You can also run them separately:
 ```bash
-npm run build
+npm run dev:backend
+npm run dev:frontend
 ```
 
-
-
-## 👥 Target Users
-
-- Veterinary Departments
-- Animal Husbandry Departments
-- Livestock Health Authorities
-- Disease Surveillance Teams
-- Veterinary Officers
-- Government Administrators
-
----
-
-## 🔮 Future Enhancements
-
-- Real-timee application support
-- AI-powered disease prediction
-- Livestock vaccination tracking
-- Multi-role access control
-- Advanced analytics dashboard
-- Report generation and export
+### 4. Login with OTP (Development Flow)
+1. Open `http://localhost:8080/admin/login`
+2. Enter a Demo Department ID (e.g. `VET001`) and click **REQUEST OTP**
+3. Look at the backend terminal output:
+   ```text
+   [OTP REQUESTED]
+   Department ID: VET001
+   User: Dr. Rahul Sharma
+   OTP: 483921
+   Expires in: 5 minutes
+   ```
+4. Enter the 6-digit OTP on the verification screen and click **VERIFY & LOGIN**
 
 ---
 
-## 🌟 Benefits
+## Testing & Verification
 
-- Faster outbreak identification
-- Improved livestock health monitoring
-- Better decision-making support
-- Enhanced compliance tracking
-- Centralized data management
-- Improved veterinary coordination
+### Run Backend Tests (OTP, Expiry, Invalid OTP, Login, RBAC, Dataset)
+```bash
+npm test
+```
+
+### Typecheck Frontend & Backend
+```bash
+npm run typecheck
+```
+
+### Build Frontend & Backend
+```bash
+npm run build
+npm run build:backend
+```
+
+---
+
+## API Documentation
+
+See [docs/API.md](./docs/API.md) for full endpoint specifications, request/response schemas, error codes, and RBAC details.

@@ -1,6 +1,6 @@
 import { Maximize2, Minus, Plus, RotateCcw } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { MAHARASHTRA_PATH } from "@/data/mock";
+import { MP_MAP_PATH, MP_REGION_LABELS } from "@/data/mock";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
@@ -69,7 +69,7 @@ export function MaharashtraMap({
         viewBox="0 0 800 500"
         className="h-full w-full"
         role="img"
-        aria-label={`${title} of Maharashtra showing district risk markers`}
+        aria-label={`${title} of Madhya Pradesh showing district risk markers`}
       >
         <defs>
           <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
@@ -85,21 +85,24 @@ export function MaharashtraMap({
         <rect width="800" height="500" fill="url(#grid)" />
         <g transform={`translate(400 250) scale(${zoom}) translate(-400 -250)`}>
           <path
-            d={MAHARASHTRA_PATH}
+            d={MP_MAP_PATH}
             fill="var(--card)"
             stroke="var(--navy)"
             strokeWidth="2.5"
             strokeLinejoin="round"
           />
-          <text x="628" y="118" fontSize="13" fill="var(--muted-foreground)">
-            Vidarbha
-          </text>
-          <text x="352" y="268" fontSize="13" fill="var(--muted-foreground)">
-            Marathwada
-          </text>
-          <text x="150" y="330" fontSize="13" fill="var(--muted-foreground)">
-            Konkan
-          </text>
+          {MP_REGION_LABELS.map((r) => (
+            <text
+              key={r.label}
+              x={r.x}
+              y={r.y}
+              fontSize="12"
+              fill="var(--muted-foreground)"
+              opacity="0.75"
+            >
+              {r.label}
+            </text>
+          ))}
 
           {markers.map((m) => {
             const active = selectedId === m.id;
@@ -215,7 +218,7 @@ export function MaharashtraMap({
       </div>
 
       <p className="border-border bg-card/90 text-muted-foreground absolute bottom-3 left-3 rounded-sm border px-2 py-1 text-[11px]">
-        Stylised Maharashtra reference map • Demonstration data
+        Stylised Madhya Pradesh reference map • DEMO DATA
       </p>
     </div>
   );

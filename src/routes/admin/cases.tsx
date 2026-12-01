@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Check, FileSearch, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Check, FileSearch, Loader2, X } from "lucide-react";
+import { useState } from "react";
 import { AdminLayout, PageHeader, PrototypeNote } from "@/components/gov/AdminLayout";
 import { StatusChip, riskTone, statusTone } from "@/components/gov/StatusChip";
 import { Button } from "@/components/ui/button";
@@ -21,7 +22,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { CASES, CASE_STAGES, DISEASES, DISTRICTS } from "@/data/mock";
+import { CASE_STAGES } from "@/data/mock";
+import { useAuth } from "@/hooks/use-auth";
+import { createAlertApi, fetchCasesApi, updateCaseApi } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -47,25 +50,52 @@ export const Route = createFileRoute("/admin/cases")({
 });
 
 function Cases() {
+  const queryClient = useQueryClient();
+  const { isAuthenticated } = useAuth();
   const [q, setQ] = useState("");
   const [disease, setDisease] = useState("all");
   const [district, setDistrict] = useState("all");
   const [status, setStatus] = useState("all");
   const [openId, setOpenId] = useState<string | null>(null);
 
-  const rows = useMemo(
-    () =>
-      CASES.filter(
-        (c) =>
-          (q === "" || c.id.toLowerCase().includes(q.toLowerCase())) &&
-          (disease === "all" || c.disease.includes(disease === "FMD" ? "Foot" : disease)) &&
-          (district === "all" || c.district === district) &&
-          (status === "all" || c.status === status),
-      ),
-    [q, disease, district, status],
-  );
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["dashboard", "cases", { q, disease, district, status }],
+    enabled: typeof window !== "undefined" && isAuthenticated,
+    retry: false,
+    queryFn: () => fetchCasesApi({ q, disease, district, status }),
+  });
 
-  const active = CASES.find((c) => c.id === openId) ?? null;
+  const advanceMutation = useMutation({
+    mutationFn: ({ id, nextStage }: { id: string; nextStage: number }) =>
+      updateCaseApi(id, {
+        stage: nextStage,
+        status: nextStage >= 6 ? "Closed" : nextStage >= 5 ? "Verified" : "Under Review",
+      }),
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: ["dashboard", "cases"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard", "overview"] });
+      toast.success(`Case ${res.case.id} updated to stage ${res.case.stage}.`);
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Permission denied or update failed.");
+    },
+  });
+
+  const alertMutation = useMutation({
+    mutationFn: createAlertApi,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["dashboard", "alerts"] });
+      toast.success("Case alert generated successfully.");
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Unable to generate alert.");
+    },
+  });
+
+  const rows = data?.cases ?? [];
+  const districts = data?.districts ?? [];
+  const diseases = data?.diseases ?? [];
+  const active = rows.find((c) => c.id === openId) ?? null;
 
   return (
     <AdminLayout>
@@ -78,11 +108,11 @@ function Cases() {
       <section className="gov-card mb-4 p-4">
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           <div className="space-y-1.5">
-            <Label htmlFor="caseId">Case ID</Label>
+            <Label htmlFor="caseId">Case / Animal ID</Label>
             <Input
               id="caseId"
               className="bg-white"
-              placeholder="Search e.g. JS-10482"
+              placeholder="Search e.g. JS-MP-2001"
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />
@@ -94,7 +124,7 @@ function Cases() {
             onChange={setDisease}
             options={[
               { value: "all", label: "All Diseases" },
-              ...DISEASES.map((d) => ({ value: d.code, label: d.name })),
+              ...diseases.map((d) => ({ value: d.code, label: `${d.code} — ${d.name}` })),
             ]}
           />
           <Picker
@@ -103,8 +133,8 @@ function Cases() {
             value={district}
             onChange={setDistrict}
             options={[
-              { value: "all", label: "All Districts" },
-              ...DISTRICTS.map((d) => ({ value: d.name, label: d.name })),
+              { value: "all", label: "All Permitted Districts" },
+              ...districts.map((d) => ({ value: d.name, label: d.name })),
             ]}
           />
           <Picker
@@ -123,63 +153,74 @@ function Cases() {
         </div>
       </section>
 
-      <section className="gov-card overflow-hidden">
-        <div className="border-border flex items-center justify-between border-b px-4 py-3">
-          <h2 className="section-title">Case Register ({rows.length})</h2>
-          <span className="text-muted-foreground text-xs">Select a row to open case details</span>
+      {isLoading ? (
+        <div className="gov-card flex items-center justify-center gap-3 p-12">
+          <Loader2 className="text-govblue size-6 animate-spin" />
+          <span className="text-muted-foreground text-sm">Loading cases...</span>
         </div>
-        <div className="overflow-x-auto">
-          <Table className="text-sm">
-            <TableHeader>
-              <TableRow className="bg-surface">
-                <TableHead>Case ID</TableHead>
-                <TableHead>Animal</TableHead>
-                <TableHead>Disease</TableHead>
-                <TableHead>Location</TableHead>
-                <TableHead>Risk</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Updated</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((c, i) => (
-                <TableRow
-                  key={c.id}
-                  tabIndex={0}
-                  onClick={() => setOpenId(c.id)}
-                  onKeyDown={(e) => e.key === "Enter" && setOpenId(c.id)}
-                  className={cn("cursor-pointer", i % 2 === 1 && "bg-surface/60")}
-                >
-                  <TableCell className="text-govblue font-semibold">{c.id}</TableCell>
-                  <TableCell>
-                    {c.animal}
-                    <span className="text-muted-foreground block text-xs">{c.animalId}</span>
-                  </TableCell>
-                  <TableCell>{c.disease}</TableCell>
-                  <TableCell>
-                    {c.location}
-                    <span className="text-muted-foreground block text-xs">{c.district}</span>
-                  </TableCell>
-                  <TableCell>
-                    <StatusChip label={c.risk} tone={riskTone(c.risk)} />
-                  </TableCell>
-                  <TableCell>
-                    <StatusChip label={c.status} tone={statusTone(c.status)} />
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap">{c.updated}</TableCell>
-                </TableRow>
-              ))}
-              {rows.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={7} className="text-muted-foreground py-8 text-center">
-                    No cases match the selected filters.
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
+      ) : error ? (
+        <div className="gov-card p-6 text-sm text-danger">
+          {error instanceof Error ? error.message : "Failed to load cases."}
         </div>
-      </section>
+      ) : (
+        <section className="gov-card overflow-hidden">
+          <div className="border-border flex items-center justify-between border-b px-4 py-3">
+            <h2 className="section-title">Case Register ({rows.length})</h2>
+            <span className="text-muted-foreground text-xs">Select a row to open case details</span>
+          </div>
+          <div className="overflow-x-auto">
+            <Table className="text-sm">
+              <TableHeader>
+                <TableRow className="bg-surface">
+                  <TableHead>Case ID</TableHead>
+                  <TableHead>Animal</TableHead>
+                  <TableHead>Disease</TableHead>
+                  <TableHead>Location</TableHead>
+                  <TableHead>Risk</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Updated</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.map((c, i) => (
+                  <TableRow
+                    key={c.id}
+                    tabIndex={0}
+                    onClick={() => setOpenId(c.id)}
+                    onKeyDown={(e) => e.key === "Enter" && setOpenId(c.id)}
+                    className={cn("cursor-pointer", i % 2 === 1 && "bg-surface/60")}
+                  >
+                    <TableCell className="text-govblue font-semibold">{c.id}</TableCell>
+                    <TableCell>
+                      {c.animal} ({c.breed})
+                      <span className="text-muted-foreground block text-xs">{c.animalId}</span>
+                    </TableCell>
+                    <TableCell>{c.disease}</TableCell>
+                    <TableCell>
+                      {c.location}
+                      <span className="text-muted-foreground block text-xs">{c.district}</span>
+                    </TableCell>
+                    <TableCell>
+                      <StatusChip label={c.risk} tone={riskTone(c.risk)} />
+                    </TableCell>
+                    <TableCell>
+                      <StatusChip label={c.status} tone={statusTone(c.status)} />
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">{c.updated}</TableCell>
+                  </TableRow>
+                ))}
+                {rows.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={7} className="text-muted-foreground py-8 text-center">
+                      No cases match the selected filters.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </section>
+      )}
 
       {active && (
         <section className="gov-card mt-4 p-5">
@@ -198,8 +239,8 @@ function Cases() {
           </div>
 
           <dl className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-            <Field label="Animal" value={`${active.animal} (${active.animalId})`} />
-            <Field label="Disease" value={active.disease} />
+            <Field label="Animal" value={`${active.animal} — ${active.breed} (${active.animalId})`} />
+            <Field label="Disease" value={`${active.disease} (${active.affectedCount} affected)`} />
             <Field label="Location" value={`${active.location}, ${active.district}`} />
             <Field label="Reported By" value={active.reportedBy} />
             <div>
@@ -261,15 +302,36 @@ function Cases() {
               tone={statusTone(active.status)}
             />
             <div className="ml-auto flex flex-wrap gap-2">
-              <Button variant="outline" onClick={() => toast.info("Animal record opened (demo).")}>
-                View Animal Record
-              </Button>
-              <Button variant="outline" onClick={() => toast.info("Lab report opened (demo).")}>
-                View Lab Report
-              </Button>
+              {active.stage < 6 && (
+                <Button
+                  variant="outline"
+                  disabled={advanceMutation.isPending}
+                  onClick={() =>
+                    advanceMutation.mutate({
+                      id: active.id,
+                      nextStage: Math.min(6, active.stage + 1),
+                    })
+                  }
+                >
+                  Advance Investigation Stage
+                </Button>
+              )}
               <Button
                 className="bg-navy hover:bg-govblue"
-                onClick={() => toast.success("Demo alert generated successfully.")}
+                disabled={alertMutation.isPending}
+                onClick={() =>
+                  alertMutation.mutate({
+                    title: `Case Alert — ${active.disease}`,
+                    description: `Investigation escalated for ${active.id} (${active.animalId}) in ${active.location}, ${active.district}.`,
+                    severity:
+                      active.risk === "High"
+                        ? "HIGH"
+                        : active.risk === "Medium"
+                          ? "MEDIUM"
+                          : "LOW",
+                    location: active.district,
+                  })
+                }
               >
                 Generate Alert
               </Button>
