@@ -204,35 +204,35 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function Footer() {
-  return (
-    <footer className="border-border bg-navy text-navy-foreground mt-8 border-t">
-      <div className="tricolour-rule" />
-      <div className="mx-auto grid max-w-[1800px] gap-6 px-4 py-6 md:grid-cols-2">
-        <div className="flex items-start gap-3">
-          <JeevSarthiMark />
-          <div>
-            <p className="font-display text-base font-bold">JeevSarthi</p>
-            <p className="text-xs opacity-80">Livestock Health &amp; Disease Monitoring</p>
-          </div>
-        </div>
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm md:justify-end">
-          {["About JeevSarthi", "Accessibility", "Privacy", "Terms", "Help", "Contact"].map((l) => (
-            <button key={l} className="hover:text-saffron underline-offset-2 hover:underline">
-              {l}
-            </button>
-          ))}
-        </nav>
-      </div>
-      <div className="border-navy-foreground/15 border-t">
-        <div className="mx-auto max-w-[1800px] px-4 py-3 text-xs opacity-80">
-          <p>Smart India Hackathon 2026 Prototype</p>
-          <p>Demonstration interface — not an official government service.</p>
-        </div>
-      </div>
-    </footer>
-  );
-}
+// function Footer() {
+//   return (
+//     <footer className="border-border bg-navy text-navy-foreground mt-8 border-t">
+//       <div className="tricolour-rule" />
+//       <div className="mx-auto grid max-w-[1800px] gap-6 px-4 py-6 md:grid-cols-2">
+//         <div className="flex items-start gap-3">
+//           <JeevSarthiMark />
+//           <div>
+//             <p className="font-display text-base font-bold">JeevSarthi</p>
+//             <p className="text-xs opacity-80">Livestock Health &amp; Disease Monitoring</p>
+//           </div>
+//         </div>
+//         <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm md:justify-end">
+//           {["About JeevSarthi", "Accessibility", "Privacy", "Terms", "Help", "Contact"].map((l) => (
+//             <button key={l} className="hover:text-saffron underline-offset-2 hover:underline">
+//               {l}
+//             </button>
+//           ))}
+//         </nav>
+//       </div>
+//       <div className="border-navy-foreground/15 border-t">
+//         <div className="mx-auto max-w-[1800px] px-4 py-3 text-xs opacity-80">
+//           <p>Smart India Hackathon 2026 Prototype</p>
+//           <p>Demonstration interface — not an official government service.</p>
+//         </div>
+//       </div>
+//     </footer>
+//   );
+// }
 
 export function PageHeader({
   title,
@@ -309,7 +309,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         <main className="min-w-0 flex-1 px-4 py-5 lg:px-6">{children}</main>
       </div>
 
-      <Footer />
+      {/* <Footer /> */}
     </div>
   );
 }
