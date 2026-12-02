@@ -1,4 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   Activity,
   Bell,
@@ -8,6 +9,7 @@ import {
   FlaskConical,
   HelpCircle,
   LayoutDashboard,
+  Loader2,
   LogOut,
   Map as MapIcon,
   Menu,
@@ -18,7 +20,7 @@ import {
   TriangleAlert,
   X,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,6 +32,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { AUTH_QUERY_KEY, formatRoleLabel, useAuth } from "@/hooks/use-auth";
+import { logoutApi, type AuthUser } from "@/lib/api";
+import { toast } from "sonner";
 
 const NAV = [
   { to: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -62,7 +67,7 @@ function TopStrip() {
   return (
     <div className="bg-navy/95 text-navy-foreground/85 text-xs">
       <div className="mx-auto flex max-w-[1800px] flex-wrap items-center justify-between gap-2 px-4 py-1.5">
-        <p>Government Digital Livestock Health Initiative</p>
+        <p>Government Digital Livestock Health Initiative • Madhya Pradesh</p>
         <nav aria-label="Utility" className="flex items-center gap-4">
           <button className="hover:text-saffron underline-offset-2 hover:underline">
             Accessibility
@@ -75,8 +80,19 @@ function TopStrip() {
   );
 }
 
-function Header({ onMenu }: { onMenu: () => void }) {
-  const navigate = useNavigate();
+function Header({
+  onMenu,
+  user,
+  onLogout,
+  loggingOut,
+}: {
+  onMenu: () => void;
+  user: AuthUser;
+  onLogout: () => void;
+  loggingOut: boolean;
+}) {
+  const roleLabel = formatRoleLabel(user.role);
+
   return (
     <header className="sticky top-0 z-40">
       <TopStrip />
@@ -107,38 +123,53 @@ function Header({ onMenu }: { onMenu: () => void }) {
           </div>
 
           <div className="ml-auto flex items-center gap-3">
-            <span className="border-saffron/60 text-saffron hidden rounded-sm border px-2 py-1 text-[11px] font-bold tracking-widest md:inline">
-              ADMIN PORTAL
+            <span className="border-saffron/60 text-saffron hidden rounded-sm border px-2 py-1 text-[11px] font-bold tracking-widest uppercase md:inline">
+              {user.role.replace("_", " ")} • {user.district}
             </span>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button className="hover:bg-navy-foreground/10 flex items-center gap-2 rounded-md px-2 py-1 text-left">
                   <CircleUserRound className="size-8" aria-hidden="true" />
                   <span className="hidden text-xs leading-tight sm:block">
-                    <span className="block font-semibold">District Animal Husbandry Officer</span>
-                    <span className="block opacity-75">Amravati Division</span>
+                    <span className="block font-semibold">{user.name}</span>
+                    <span className="block opacity-75">
+                      {roleLabel} • {user.district}
+                    </span>
                   </span>
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-60">
-                <DropdownMenuLabel>District Animal Husbandry Officer</DropdownMenuLabel>
+              <DropdownMenuContent align="end" className="w-64">
+                <DropdownMenuLabel>
+                  <span className="block font-semibold">{user.name}</span>
+                  <span className="text-muted-foreground block text-xs font-normal">
+                    {user.departmentId} • {roleLabel} ({user.district})
+                  </span>
+                </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>Administrator Profile</DropdownMenuItem>
-                <DropdownMenuItem>System Status</DropdownMenuItem>
-                <DropdownMenuItem>Help &amp; Support</DropdownMenuItem>
+                <DropdownMenuItem
+                  onSelect={() =>
+                    toast.info(`${user.name} (${user.departmentId}) — ${roleLabel}, ${user.district} District`)
+                  }
+                >
+                  Profile &amp; Permissions
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => toast.info("Backend API connected (DEMO DATA)")}>
+                  System Status
+                </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onSelect={() => navigate({ to: "/admin/login" })}>
-                  Logout
+                <DropdownMenuItem onSelect={onLogout} disabled={loggingOut}>
+                  {loggingOut ? "Logging out..." : "Logout"}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
             <Button
               variant="outline"
               size="sm"
+              disabled={loggingOut}
               className="text-navy hidden bg-white md:inline-flex"
-              onClick={() => navigate({ to: "/admin/login" })}
+              onClick={onLogout}
             >
-              <LogOut className="size-4" /> Logout
+              <LogOut className="size-4" /> {loggingOut ? "Exiting..." : "Logout"}
             </Button>
           </div>
         </div>
@@ -148,13 +179,22 @@ function Header({ onMenu }: { onMenu: () => void }) {
   );
 }
 
-function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+function SidebarNav({
+  user,
+  onNavigate,
+}: {
+  user: AuthUser;
+  onNavigate?: () => void;
+}) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   return (
     <div className="flex h-full flex-col">
       <div className="border-sidebar-border border-b px-4 py-3">
         <p className="text-sidebar-foreground/70 text-[11px] font-bold tracking-[0.18em]">
-          JEEVSARTHI ADMIN
+          JEEVSARTHI PORTAL
+        </p>
+        <p className="text-sidebar-foreground/90 mt-0.5 truncate text-xs font-semibold">
+          {user.departmentId} • {user.district}
         </p>
       </div>
       <nav aria-label="Main" className="flex-1 overflow-y-auto py-2">
@@ -191,46 +231,26 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
           <span className="bg-india-green ml-auto size-2 rounded-full" aria-hidden />
           <span className="text-[11px]">Online</span>
         </div>
-        <button className="hover:bg-sidebar-accent/60 flex w-full items-center gap-3 px-4 py-2">
+        <button
+          type="button"
+          onClick={() => toast.info("For technical support, contact the State Veterinary IT Desk.")}
+          className="hover:bg-sidebar-accent/60 flex w-full items-center gap-3 px-4 py-2"
+        >
           <HelpCircle className="size-4" aria-hidden="true" />
           Help &amp; Support
         </button>
-        <button className="hover:bg-sidebar-accent/60 flex w-full items-center gap-3 px-4 py-2">
+        <button
+          type="button"
+          onClick={() =>
+            toast.info(`${user.name} • ${formatRoleLabel(user.role)} (${user.district})`)
+          }
+          className="hover:bg-sidebar-accent/60 flex w-full items-center gap-3 px-4 py-2"
+        >
           <CircleUserRound className="size-4" aria-hidden="true" />
-          Administrator Profile
+          {user.name}
         </button>
       </div>
     </div>
-  );
-}
-
-function Footer() {
-  return (
-    <footer className="border-border bg-navy text-navy-foreground mt-8 border-t">
-      <div className="tricolour-rule" />
-      <div className="mx-auto grid max-w-[1800px] gap-6 px-4 py-6 md:grid-cols-2">
-        <div className="flex items-start gap-3">
-          <JeevSarthiMark />
-          <div>
-            <p className="font-display text-base font-bold">JeevSarthi</p>
-            <p className="text-xs opacity-80">Livestock Health &amp; Disease Monitoring</p>
-          </div>
-        </div>
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm md:justify-end">
-          {["About JeevSarthi", "Accessibility", "Privacy", "Terms", "Help", "Contact"].map((l) => (
-            <button key={l} className="hover:text-saffron underline-offset-2 hover:underline">
-              {l}
-            </button>
-          ))}
-        </nav>
-      </div>
-      <div className="border-navy-foreground/15 border-t">
-        <div className="mx-auto max-w-[1800px] px-4 py-3 text-xs opacity-80">
-          <p>Smart India Hackathon 2026 Prototype</p>
-          <p>Demonstration interface — not an official government service.</p>
-        </div>
-      </div>
-    </footer>
   );
 }
 
@@ -254,7 +274,7 @@ export function PageHeader({
   );
 }
 
-export function PrototypeNote({ label = "Prototype interface • Demonstration data" }) {
+export function PrototypeNote({ label = "DEMO DATA • Madhya Pradesh Prototype" }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -264,22 +284,61 @@ export function PrototypeNote({ label = "Prototype interface • Demonstration d
         </span>
       </TooltipTrigger>
       <TooltipContent>
-        All figures shown are demonstration data for a hackathon prototype.
+        All figures shown are seeded DEMO DATA for veterinary surveillance demonstration.
       </TooltipContent>
     </Tooltip>
   );
 }
 
 export function AdminLayout({ children }: { children: ReactNode }) {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { user, isLoading } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  useEffect(() => {
+    if (!isLoading && !user) {
+      navigate({ to: "/admin/login" });
+    }
+  }, [isLoading, user, navigate]);
+
+  async function handleLogout() {
+    setLoggingOut(true);
+    try {
+      await logoutApi();
+    } catch {
+      // Clear local session regardless
+    } finally {
+      queryClient.setQueryData(AUTH_QUERY_KEY, null);
+      queryClient.clear();
+      setLoggingOut(false);
+      toast.success("Signed out successfully.");
+      navigate({ to: "/admin/login" });
+    }
+  }
+
+  if (isLoading || !user) {
+    return (
+      <div className="bg-background flex min-h-screen flex-col items-center justify-center gap-3 px-4">
+        <Loader2 className="text-govblue size-8 animate-spin" aria-hidden="true" />
+        <p className="text-muted-foreground text-sm">Verifying department session...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-background flex min-h-screen flex-col">
-      <Header onMenu={() => setMobileOpen(true)} />
+      <Header
+        onMenu={() => setMobileOpen(true)}
+        user={user}
+        onLogout={handleLogout}
+        loggingOut={loggingOut}
+      />
 
       <div className="mx-auto flex w-full max-w-[1800px] flex-1">
         <aside className="bg-sidebar sticky top-[104px] hidden h-[calc(100vh-104px)] w-64 shrink-0 lg:block">
-          <SidebarNav />
+          <SidebarNav user={user} />
         </aside>
 
         {mobileOpen && (
@@ -301,15 +360,13 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                   <X className="size-5" />
                 </Button>
               </div>
-              <SidebarNav onNavigate={() => setMobileOpen(false)} />
+              <SidebarNav user={user} onNavigate={() => setMobileOpen(false)} />
             </div>
           </div>
         )}
 
         <main className="min-w-0 flex-1 px-4 py-5 lg:px-6">{children}</main>
       </div>
-
-      <Footer />
     </div>
   );
 }
